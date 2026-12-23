@@ -40,6 +40,10 @@ Three tools, one pipeline: raw CSV to a checked dashboard.
 2. **Excel:** built a workbook with an interactive dashboard (four dropdown filters, six KPI cards, six charts), a KPI summary, SUMIFS and COUNTIFS analysis tables and a pivot table. A 28-point validation sheet compares Excel to PostgreSQL. All 28 matched.
 3. **Power BI:** loaded the clean data, built a model with a date table and relationships, wrote DAX measures and made a two-page interactive dashboard with page buttons. Key figures were checked against the SQL results.
 
+![Healthcare pipeline: raw CSV files to checked dashboards](Diagrams/healthcare_pipeline.png)
+
+Each step feeds the next. The SQL checks and the two-way validation come before the dashboards, so the dashboards only show checked data.
+
 ### Behind the scenes
 
 |Excel: interactive dashboard (dropdown filters)|Excel: validation check (all 28 checks pass)|
@@ -91,6 +95,10 @@ I used it to answer how long patients stay, who comes back within 30 days, what 
 New patient data arrives? You don't have to start over. Reload, check, read.
 
 > **Repeatable, not scheduled.** You press the button yourself. Nothing runs on its own, and you refresh Power BI yourself too.
+
+![Healthcare refresh flow](Diagrams/healthcare_refresh.png)
+
+`fn_refresh_all()` checks the row counts, the claim cost total and 14 data-quality checks. If any fail, it stops and the old data stays. If all pass, it prints `REFRESH OK`.
 
 1. **Empty and reload.** Run `TRUNCATE raw_procedures, raw_encounters, raw_patients, raw_payers;` then import the four new CSV files into those raw tables.
 2. **Tell it what to expect.** Run `SELECT fn_refresh_all(10, 974, 27891, 47701, 101514375.52);` and type in the new files' counts: payers, patients, visits, procedures, then total claim cost. The numbers shown are for the original data.
